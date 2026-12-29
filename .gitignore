@@ -1,0 +1,7 @@
+
+[Tt]extures/
+**/bin/
+**/obj/
+**/logs/
+*.log
+.vs/
