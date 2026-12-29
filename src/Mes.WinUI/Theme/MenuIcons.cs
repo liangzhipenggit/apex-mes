@@ -12,7 +12,15 @@ public static class MenuIcons
         ["Sys.Settings"] = "SettingOutlined",
         ["Mes.WorkOrder"] = "ProfileOutlined",
         ["Mes.PowerBi"] = "DashboardOutlined",
+        ["Mes.DashboardDesigner"] = "LayoutOutlined",
+        ["Mes.DashboardViewer"] = "DesktopOutlined",
+        ["Mes.LabelDesigner"] = "EditOutlined",
         ["Mes.LabelPrint"] = "PrinterOutlined",
+        ["Mes.LabelLogs"] = "HistoryOutlined",
+        [Mes.Models.RemoteSupport.FormKey] = "DesktopOutlined",
+        ["IoT.Plc"] = "ControlOutlined",
+        ["IoT.Collect"] = "MonitorOutlined",
+        ["IoT.Report"] = "LineChartOutlined",
         ["Mes.Station"] = "BarcodeOutlined"
     };
 
@@ -26,9 +34,11 @@ public static class MenuIcons
         ["系统设置"] = "ControlOutlined",
         ["生产管理"] = "AppstoreOutlined",
         ["工单管理"] = "ProfileOutlined",
+        ["标签管理"] = "TagsOutlined",
         ["标签打印"] = "PrinterOutlined",
         ["过站防错"] = "BarcodeOutlined",
         ["集成应用"] = "ApartmentOutlined",
+        ["工业互联"] = "ClusterOutlined",
         ["生产看板"] = "DashboardOutlined",
         ["Power BI"] = "DashboardOutlined",
         ["报表看板"] = "DashboardOutlined"

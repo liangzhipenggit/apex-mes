@@ -38,7 +38,7 @@ internal static class Program
                 BarTenderTemplate = config["Label:BarTenderTemplate"] ?? string.Empty,
                 BarTenderExe = config["Label:BarTenderExe"] ?? string.Empty,
                 PrinterName = config["Label:PrinterName"] ?? string.Empty
-            });
+            }, config["Industrial:ServiceUrl"] ?? "");
         Application.Run(new LoginForm());
     }
 }

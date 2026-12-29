@@ -18,9 +18,13 @@ public static class AppHost
 
     public static MenuService Menus { get; private set; } = null!;
 
+    public static IndustrialClient IndustrialClient { get; private set; } = null!;
+    public static IndustrialReports Reports { get; } = new();
+
     public static PowerBiOptions PowerBi { get; private set; } = new();
 
     public static LabelOptions Label { get; private set; } = new();
+    public static LabelService Labels { get; private set; } = null!;
 
     /// <summary>当前连接的库，例如 IndustrialMES @ 127.0.0.1,14330。</summary>
     public static string DatabaseTarget { get; private set; } = string.Empty;
@@ -28,7 +32,8 @@ public static class AppHost
     /// <summary>启动时连不上数据库的原因。为空表示已连上，或仍在演示模式。</summary>
     public static string? DatabaseError { get; private set; }
 
-    public static void Initialize(string connectionString, bool demoMode, PowerBiOptions? powerBi = null, LabelOptions? label = null)
+    public static void Initialize(string connectionString, bool demoMode, PowerBiOptions? powerBi = null,
+        LabelOptions? label = null, string industrialUrl = "")
     {
         DemoMode = demoMode;
         if (demoMode)
@@ -63,8 +68,10 @@ public static class AppHost
         Users = new UserService();
         Roles = new RoleService();
         Menus = new MenuService();
+        IndustrialClient = new IndustrialClient(industrialUrl, demoMode);
         PowerBi = powerBi ?? new PowerBiOptions();
         Label = label ?? new LabelOptions();
+        Labels = new LabelService(demoMode);
     }
 
     private static string Describe(string connectionString)

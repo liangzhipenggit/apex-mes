@@ -1,6 +1,6 @@
 /*
     IndustrialMES 建表脚本（SQL Server）
-    含账号权限、工单、过站扫码、强制过站/PLC、标签打印、系统设置、审计与异常日志。
+    含账号权限、工单、过站扫码、强制过站/PLC、工业互联、标签管理、报表管理、系统设置、审计与异常日志。
     ---------------------------------------------------------------
     使用方式：
       1) 本地演示：DemoMode=true，数据落在 %LocalAppData%\IndustrialMES\LocalDb\rbac.json
@@ -108,7 +108,28 @@ INSERT INTO Sys_Permission (Id, ParentId, PermName, PermCode, PermType, FormKey,
 (15, 14, N'临时授权', N'mes:auth:elevate', 3, NULL, 10),
 (11, 0, N'集成应用', N'mes:report',     1, NULL,            30),
 (12, 11, N'生产看板', N'mes:report:view', 2, N'Mes.PowerBi', 10),
-(13, 11, N'标签打印', N'mes:label:print', 2, N'Mes.LabelPrint', 20);
+(34, 11, N'远程支持', N'mes:support:view', 2, N'Mes.RemoteSupport', 30),
+(35, 34, N'连接远程桌面', N'mes:support:rdp', 3, NULL, 10),
+(36, 34, N'打开快速助手', N'mes:support:assist', 3, NULL, 20),
+(26, 0, N'工业互联', N'mes:iot', 1, NULL, 40),
+(27, 26, N'PLC 控制', N'mes:iot:plc', 2, N'IoT.Plc', 10),
+(28, 27, N'写入 PLC', N'mes:iot:write', 3, NULL, 10),
+(29, 26, N'设备数据采集', N'mes:iot:collect', 2, N'IoT.Collect', 20),
+(30, 29, N'设备配置', N'mes:iot:configure', 3, NULL, 10),
+(31, 29, N'启停采集', N'mes:iot:run', 3, NULL, 20),
+(32, 26, N'报表数据读取', N'mes:iot:report', 2, N'IoT.Report', 30),
+(33, 32, N'导出报表', N'mes:iot:export', 3, NULL, 10),
+(37, 0, N'标签管理', N'mes:label', 1, NULL, 50),
+(38, 37, N'标签模板设计', N'mes:label:design', 2, N'Mes.LabelDesigner', 10),
+(39, 38, N'发布模板', N'mes:label:publish', 3, NULL, 10),
+(13, 37, N'标签打印', N'mes:label:print', 2, N'Mes.LabelPrint', 20),
+(40, 13, N'打印机配置', N'mes:label:configure', 3, NULL, 10),
+(41, 37, N'打印日志', N'mes:label:logs', 2, N'Mes.LabelLogs', 30),
+(42, 41, N'重打标签', N'mes:label:reprint', 3, NULL, 10),
+(43, 0, N'报表管理', N'mes:dashboard', 1, NULL, 60),
+(44, 43, N'报表设计', N'mes:dashboard:design', 2, N'Mes.DashboardDesigner', 10),
+(45, 44, N'发布与停用', N'mes:dashboard:publish', 3, NULL, 10),
+(46, 43, N'看板展示', N'mes:dashboard:view', 2, N'Mes.DashboardViewer', 20);
 SET IDENTITY_INSERT Sys_Permission OFF;
 
 INSERT INTO Sys_UserRole (UserId, RoleId) VALUES (1, 1), (2, 2), (3, 1);
@@ -172,7 +193,56 @@ CREATE TABLE Mes_RiskOperation (
 );
 CREATE INDEX IX_Mes_RiskOperation_CreateTime ON Mes_RiskOperation(CreateTime);
 
-/* 标签打印。模板参数名与界面一致：MaterialCode、BatchNo、Barcode。 */
+/* 工业互联：ConfigJson 保存含点位的完整设备配置。采样和指令重试沿用原 GUID。 */
+CREATE TABLE Mes_IotDevice (
+    Code           NVARCHAR(64) NOT NULL PRIMARY KEY,
+    Version        BIGINT       NOT NULL,
+    ConfigJson     NVARCHAR(MAX) NOT NULL
+);
+
+CREATE TABLE Mes_IotSample (
+    Id             UNIQUEIDENTIFIER NOT NULL PRIMARY KEY,
+    DeviceCode     NVARCHAR(64)     NOT NULL,
+    PointCode      NVARCHAR(64)     NOT NULL,
+    Unit           NVARCHAR(32)     NOT NULL,
+    SampleUtc      DATETIME2(3)     NOT NULL,
+    [Value]        DECIMAL(24,6)    NULL,
+    Quality        NVARCHAR(64)     NOT NULL
+);
+CREATE INDEX IX_Mes_IotSample_Device_Point_Time ON Mes_IotSample(DeviceCode, PointCode, SampleUtc);
+
+CREATE TABLE Mes_IotCommand (
+    Id             UNIQUEIDENTIFIER NOT NULL PRIMARY KEY,
+    DeviceCode     NVARCHAR(64)     NOT NULL,
+    PointCode      NVARCHAR(64)     NOT NULL,
+    Version        BIGINT           NOT NULL,
+    OperatorName   NVARCHAR(64)     NOT NULL,
+    AuthorizerName NVARCHAR(64)     NOT NULL,
+    Target         DECIMAL(24,6)    NOT NULL,
+    Actual         DECIMAL(24,6)    NULL,
+    CreatedUtc     DATETIME2(3)     NOT NULL,
+    Result         NVARCHAR(500)    NOT NULL
+);
+CREATE INDEX IX_Mes_IotCommand_Device_Point_Time ON Mes_IotCommand(DeviceCode, PointCode, CreatedUtc);
+
+/* 标签管理：Revision 用于并发校验，Version 为发布版本。打印机配置保存在工作站。 */
+CREATE TABLE Mes_LabelTemplate (
+    Id            BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    Name          NVARCHAR(100) NOT NULL,
+    Revision      INT           NOT NULL,
+    Version       INT           NOT NULL,
+    Enabled       BIT           NOT NULL,
+    DraftJson     NVARCHAR(MAX) NOT NULL,
+    PublishedJson NVARCHAR(MAX) NULL,
+    CreateTime    DATETIME2     NOT NULL CONSTRAINT DF_Mes_LabelTemplate_CreateTime DEFAULT (SYSDATETIME()),
+    CreateUserId  BIGINT        NULL,
+    UpdateTime    DATETIME2     NULL,
+    UpdateUserId  BIGINT        NULL,
+    IsDeleted     BIT           NOT NULL CONSTRAINT DF_Mes_LabelTemplate_IsDeleted DEFAULT (0)
+);
+CREATE UNIQUE INDEX UX_Mes_LabelTemplate_Name ON Mes_LabelTemplate(Name) WHERE IsDeleted = 0;
+
+/* 旧版外部引擎的打印记录没有模板版本及快照。 */
 CREATE TABLE Mes_LabelPrint (
     Id            BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
     MaterialCode  NVARCHAR(64)  NOT NULL,
@@ -185,6 +255,14 @@ CREATE TABLE Mes_LabelPrint (
     PrinterName   NVARCHAR(128) NULL,
     Success       BIT           NOT NULL,
     Message       NVARCHAR(500) NULL,
+    TemplateId      BIGINT        NULL,
+    TemplateName    NVARCHAR(100) NULL,
+    TemplateVersion INT           NULL,
+    OperatorName    NVARCHAR(64)  NULL,
+    Status          NVARCHAR(32)  NULL,
+    SnapshotJson    NVARCHAR(MAX) NULL,
+    OriginalId      BIGINT        NULL,
+    ReprintReason   NVARCHAR(300) NULL,
     CreateTime    DATETIME2     NOT NULL CONSTRAINT DF_Mes_LabelPrint_CreateTime DEFAULT (SYSDATETIME()),
     CreateUserId  BIGINT        NULL,
     UpdateTime    DATETIME2     NULL,
@@ -193,6 +271,20 @@ CREATE TABLE Mes_LabelPrint (
 );
 CREATE INDEX IX_Mes_LabelPrint_Barcode ON Mes_LabelPrint(Barcode) WHERE IsDeleted = 0;
 CREATE INDEX IX_Mes_LabelPrint_MaterialCode ON Mes_LabelPrint(MaterialCode) WHERE IsDeleted = 0;
+CREATE INDEX IX_Mes_LabelPrint_CreateTime ON Mes_LabelPrint(CreateTime);
+
+/* 报表管理：保存草稿不影响发布快照，停用清空发布列。 */
+CREATE TABLE Mes_Dashboard (
+    Id               UNIQUEIDENTIFIER NOT NULL PRIMARY KEY,
+    DraftName        NVARCHAR(256)    NOT NULL,
+    DraftVersion     INT              NOT NULL,
+    DraftJson        NVARCHAR(MAX)    NOT NULL,
+    UpdatedUtc       DATETIME2        NOT NULL,
+    PublishedName    NVARCHAR(256)    NULL,
+    PublishedVersion INT              NULL,
+    PublishedJson    NVARCHAR(MAX)    NULL,
+    PublishedUtc     DATETIME2        NULL
+);
 
 /* 系统设置：业务页字体、标签模板、串口枪。 */
 CREATE TABLE Sys_Setting (
