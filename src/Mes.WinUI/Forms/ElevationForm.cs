@@ -10,11 +10,15 @@ public class ElevationForm : AntdUI.Window
         PrefixSvg = "LockOutlined"
     };
 
-    public ElevationForm(string? operation = null)
+    public ElevationForm(string? operation = null, string? serviceAccount = null)
     {
-        // operation 仅供调用方语义保留，授权窗不再展示具体操作名
-        _ = operation;
-        Text = "临时授权";
+        bool login = serviceAccount != null;
+        if (login)
+        {
+            _account.Text = serviceAccount!;
+            _account.Enabled = false;
+        }
+        Text = login ? "采集服务登录" : "临时授权";
         StartPosition = FormStartPosition.CenterParent;
         ClientSize = new Size(480, 360);
         Resizable = false;
@@ -22,7 +26,7 @@ public class ElevationForm : AntdUI.Window
         MinimizeBox = false;
         BackColor = UiTheme.PageBack;
 
-        var header = UiChrome.CreateDialogHeader("临时授权", "工程师 / 管理员二次确认");
+        var header = UiChrome.CreateDialogHeader(Text, login ? "验证当前账号" : "工程师 / 管理员二次确认");
 
         var body = new AntdUI.Panel
         {
@@ -35,7 +39,8 @@ public class ElevationForm : AntdUI.Window
 
         var hint = new AntdUI.Alert
         {
-            Text = "该操作需要工程师或管理员授权。当前登录身份不会被切换。",
+            Text = login ? $"请输入当前账号 {serviceAccount} 的密码以连接采集服务。" :
+                "该操作需要工程师或管理员授权。当前登录身份不会被切换。",
             Icon = AntdUI.TType.Warn,
             CloseIcon = false,
             Dock = DockStyle.Top,
@@ -45,7 +50,7 @@ public class ElevationForm : AntdUI.Window
 
         var ok = new AntdUI.Button
         {
-            Text = "授权并执行",
+            Text = login ? "登录" : "授权并执行",
             Type = AntdUI.TTypeMini.Primary,
             Size = new Size(140, UiTheme.ControlHeight)
         };
@@ -60,7 +65,7 @@ public class ElevationForm : AntdUI.Window
         {
             if (_account.Text.Trim().Length == 0 || _password.Text.Length == 0)
             {
-                UiNotify.Warn(this, "请输入授权账号和密码。");
+                UiNotify.Warn(this, login ? "请输入当前账号密码。" : "请输入授权账号和密码。");
                 return;
             }
 

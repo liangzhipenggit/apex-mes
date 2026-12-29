@@ -1,9 +1,10 @@
 using Mes.BLL;
+using Mes.Common;
 using Mes.Models;
 
 namespace Mes.WinUI;
 
-public class LabelPrintForm : Form
+internal sealed class LegacyLabelPrintForm : Form
 {
     private readonly AntdUI.Input _material = new();
     private readonly AntdUI.Input _batch = new();
@@ -16,9 +17,11 @@ public class LabelPrintForm : Form
     };
     private readonly BarTenderLabelPrinter _barTender = new();
 
-    public LabelPrintForm()
+    public LegacyLabelPrintForm()
     {
-        Text = "标签打印";
+        Text = "兼容打印 · FastReport / BarTender";
+        StartPosition = FormStartPosition.CenterParent;
+        ClientSize = new Size(820, 570);
         BackColor = UiTheme.PageBack;
 
         var root = new Panel
@@ -120,6 +123,11 @@ public class LabelPrintForm : Form
 
     private bool EnsureData(LabelPrintData data)
     {
+        if (AppHost.DemoMode || !AppSession.IsAuthenticated || !AppSession.HasPermission(LabelPermissions.Print))
+        {
+            UiNotify.Warn(this, "演示模式或未授权账号不能调用外部打印引擎。");
+            return false;
+        }
         if (data.MaterialCode.Length == 0 || data.Barcode.Length == 0)
         {
             UiNotify.Warn(FindForm(), "物料编码和条码不能为空。");
@@ -174,6 +182,8 @@ public class LabelPrintForm : Form
             IsPreview = preview,
             TemplatePath = template,
             PrinterName = AppHost.Label.PrinterName,
+            OperatorName = AppSession.UserName,
+            Status = preview ? "预览" : outcome.Success ? LabelSubmission.Submitted : LabelSubmission.Failed,
             Success = outcome.Success,
             Message = outcome.Message
         });

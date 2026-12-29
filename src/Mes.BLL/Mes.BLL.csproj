@@ -10,6 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Mes.Common\Mes.Common.csproj" />
     <ProjectReference Include="..\Mes.DAL\Mes.DAL.csproj" />
+    <ProjectReference Include="..\Mes.Industrial\Mes.Industrial.csproj" />
     <ProjectReference Include="..\Mes.Models\Mes.Models.csproj" />
   </ItemGroup>
 

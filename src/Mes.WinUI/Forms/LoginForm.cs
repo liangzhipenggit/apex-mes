@@ -241,6 +241,7 @@ public class LoginForm : AntdUI.Window
             Hide();
             using var main = new MainForm();
             main.ShowDialog(this);
+            await AppHost.IndustrialClient.LogoutAsync();
             AppSession.SignOut();
             _password.Clear();
             Show();

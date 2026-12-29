@@ -14,15 +14,22 @@
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.5" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
     <PackageReference Include="System.IO.Ports" Version="8.0.0" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Mes.RemoteSupport.Checks" />
+    <InternalsVisibleTo Include="Mes.Label.Checks" />
     <ProjectReference Include="..\Mes.BLL\Mes.BLL.csproj" />
     <ProjectReference Include="..\Mes.Common\Mes.Common.csproj" />
     <ProjectReference Include="..\Mes.Models\Mes.Models.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="..\Mes.Dashboard.Assets\dist\**\*"
+             Link="Dashboard\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
     <None Update="appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

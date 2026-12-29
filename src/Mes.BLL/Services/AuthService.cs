@@ -55,15 +55,24 @@ public class AuthService
         });
     }
 
-    private async Task<ApiResult<LoginResult>> DbLoginAsync(string userName, string password)
+    /// <summary>服务端验证账号，不写入桌面进程的 AppSession。</summary>
+    public static async Task<SysUser?> VerifyAccountAsync(string userName, string password)
     {
+        if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrEmpty(password)) return null;
+        userName = userName.Trim();
         var users = await SqlSugarSetup.Db.Queryable<SysUser>()
             .Where(u => u.UserName == userName && u.IsDeleted == false)
             .Take(1)
             .ToListAsync();
         var user = users.FirstOrDefault();
-        if (user == null
-            || !string.Equals(user.PasswordHash, PasswordHasher.Hash(password), StringComparison.OrdinalIgnoreCase))
+        return user != null && string.Equals(user.PasswordHash, PasswordHasher.Hash(password), StringComparison.OrdinalIgnoreCase)
+            ? user : null;
+    }
+
+    private async Task<ApiResult<LoginResult>> DbLoginAsync(string userName, string password)
+    {
+        var user = await VerifyAccountAsync(userName, password);
+        if (user == null)
         {
             return ApiResult<LoginResult>.Fail("用户名或密码错误。");
         }
@@ -115,13 +124,8 @@ public class AuthService
                 return ApiResult<string>.Ok(user.RealName);
             }
 
-            var users = await SqlSugarSetup.Db.Queryable<SysUser>()
-                .Where(u => u.UserName == userName && u.IsDeleted == false)
-                .Take(1)
-                .ToListAsync();
-            var dbUser = users.FirstOrDefault();
-            if (dbUser == null
-                || !string.Equals(dbUser.PasswordHash, PasswordHasher.Hash(password), StringComparison.OrdinalIgnoreCase))
+            var dbUser = await VerifyAccountAsync(userName, password);
+            if (dbUser == null)
             {
                 return ApiResult<string>.Fail("授权账号或密码错误。");
             }

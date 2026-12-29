@@ -37,6 +37,12 @@ public class WorkOrderService
 
     private readonly IRepository<WorkOrder> _repo = new Repository<WorkOrder>();
 
+    internal static IReadOnlyList<WorkOrder> DemoSnapshot()
+    {
+        lock (DemoSync)
+            return DemoOrders.Where(w => !w.IsDeleted).Select(Clone).ToArray();
+    }
+
     public async Task<ApiResult<PageResult<WorkOrder>>> QueryAsync(WorkOrderQuery query)
     {
         try

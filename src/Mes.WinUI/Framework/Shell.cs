@@ -13,8 +13,16 @@ public static class FormFactory
         "Sys.Settings" => Host(new SystemSettingsForm()),
         "Mes.WorkOrder" => Host(new WorkOrderForm()),
         "Mes.PowerBi" => Host(new PowerBiReportForm()),
+        "Mes.DashboardDesigner" => Host(new DashboardForm(designer: true)),
+        "Mes.DashboardViewer" => Host(new DashboardForm(designer: false)),
+        "Mes.LabelDesigner" => Host(new LabelDesignerForm()),
         "Mes.LabelPrint" => Host(new LabelPrintForm()),
+        "Mes.LabelLogs" => Host(new LabelLogsForm()),
+        RemoteSupport.FormKey => Host(new RemoteSupportForm()),
         "Mes.Station" => Host(new StationGateForm()),
+        "IoT.Plc" => Host(new IndustrialPlcForm()),
+        "IoT.Collect" => Host(new IndustrialCollectForm()),
+        "IoT.Report" => Host(new IndustrialReportForm()),
         _ => new UcModule($"未注册模块：{formKey}")
     };
 
@@ -34,6 +42,12 @@ public static class FormFactory
         host.Controls.Add(form);
         return host;
     }
+}
+
+// 嵌入窗体随 Tab 直接 Dispose，不能只依赖窗体自己的 FormClosing。
+public interface ITabCloseGuard
+{
+    bool CanCloseTab();
 }
 
 public sealed class TabManager
@@ -196,7 +210,7 @@ public sealed class TabManager
     {
         if (!_opened.TryGetValue(key, out var page))
             return;
-        if (page.Tag is false)
+        if (page.Tag is false || !CanClose(page))
             return;
 
         _tabs.Pages.Remove(page);
@@ -207,12 +221,17 @@ public sealed class TabManager
     private bool OnClosingPage(object? sender, AntdUI.ClosingPageEventArgs e)
     {
         var page = e.Value;
-        if (page.Tag is false || page.ReadOnly)
+        if (page.Tag is false || page.ReadOnly || !CanClose(page))
             return false;
 
         _opened.Remove(page.Name);
         return true;
     }
+
+    public bool CanCloseAll() => _opened.Values.All(CanClose);
+
+    private static bool CanClose(AntdUI.TabPage page) =>
+        FindFirstForm(page) is not ITabCloseGuard guard || guard.CanCloseTab();
 
     private static IEnumerable<Control> Enumerate(Control root)
     {

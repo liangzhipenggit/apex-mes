@@ -49,6 +49,7 @@ public static class FastReportLabelPrinter
                 }
 
                 report.PrintSettings.ShowDialog = false;
+                report.PrintSettings.Copies = checked((short)data.Copies);
                 if (!string.IsNullOrWhiteSpace(printerName))
                     report.PrintSettings.Printer = printerName;
                 report.Print();

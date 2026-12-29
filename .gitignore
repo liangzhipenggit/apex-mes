@@ -1,0 +1,8 @@
+
+[Tt]extures/
+**/bin/
+**/obj/
+**/logs/
+*.log
+.vs/
+*.csproj.user

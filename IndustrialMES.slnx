@@ -3,7 +3,18 @@
     <Project Path="src/Mes.BLL/Mes.BLL.csproj" />
     <Project Path="src/Mes.Common/Mes.Common.csproj" />
     <Project Path="src/Mes.DAL/Mes.DAL.csproj" />
+    <Project Path="src/Mes.Dashboard.Web/Mes.Dashboard.Web.csproj" />
+    <Project Path="src/Mes.Industrial/Mes.Industrial.csproj" />
+    <Project Path="src/Mes.Industrial.Service/Mes.Industrial.Service.csproj" />
     <Project Path="src/Mes.Models/Mes.Models.csproj" />
     <Project Path="src/Mes.WinUI/Mes.WinUI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Mes.Dashboard.Checks/Mes.Dashboard.Checks.csproj" />
+    <Project Path="tests/Mes.Dashboard.WebChecks/Mes.Dashboard.WebChecks.csproj" />
+    <Project Path="tests/Mes.Industrial.DriverChecks/Mes.Industrial.DriverChecks.csproj" />
+    <Project Path="tests/Mes.Industrial.Checks/Mes.Industrial.Checks.csproj" />
+    <Project Path="tests/Mes.RemoteSupport.Checks/Mes.RemoteSupport.Checks.csproj" />
+    <Project Path="tests/Mes.Label.Checks/Mes.Label.Checks.csproj" />
   </Folder>
 </Solution>

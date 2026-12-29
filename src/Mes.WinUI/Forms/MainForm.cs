@@ -135,6 +135,11 @@ public class MainForm : AntdUI.Window
 
         _clockTimer.Tick += (_, _) => TickClock();
         _clockTimer.Start();
+        FormClosing += (_, e) =>
+        {
+            if (!e.Cancel && e.CloseReason == CloseReason.UserClosing)
+                e.Cancel = !_tabsManager.CanCloseAll();
+        };
         FormClosed += (_, _) =>
         {
             _clockTimer.Stop();

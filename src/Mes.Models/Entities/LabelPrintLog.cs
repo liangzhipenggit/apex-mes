@@ -17,7 +17,7 @@ public class LabelPrintLog : BaseEntity
 
     public int Copies { get; set; } = 1;
 
-    /// <summary>FastReport 或 BarTender。</summary>
+    /// <summary>内置打印模式或旧版外部引擎。</summary>
     [SugarColumn(Length = 32)]
     public string Engine { get; set; } = string.Empty;
 
@@ -33,4 +33,13 @@ public class LabelPrintLog : BaseEntity
 
     [SugarColumn(Length = 500, IsNullable = true)]
     public string? Message { get; set; }
+
+    public long? TemplateId { get; set; }
+    public string? TemplateName { get; set; }
+    public int? TemplateVersion { get; set; }
+    public string? OperatorName { get; set; }
+    public string? Status { get; set; }
+    public string? SnapshotJson { get; set; }
+    public long? OriginalId { get; set; }
+    public string? ReprintReason { get; set; }
 }
