@@ -1,0 +1,14 @@
+{
+  "profiles": {
+    "Mes.Dashboard.Web": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "applicationUrl": "https://localhost:7543"
+    },
+    "配置看板数据库密码": {
+      "commandName": "Project",
+      "launchBrowser": false,
+      "commandLineArgs": "--set-db-password"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework Condition="('$(RuntimeIdentifier)' == '' and '$(OS)' != 'Windows_NT') or ('$(RuntimeIdentifier)' != '' and !$(RuntimeIdentifier.StartsWith('win')))">net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+    <DashboardDist>..\Mes.Dashboard.Assets\dist</DashboardDist>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-windows'">
+    <UseWindowsForms>true</UseWindowsForms>
+    <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Mes.BLL\Mes.BLL.csproj" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" Condition="'$(UseWindowsForms)' != 'true'" />
+    <InternalsVisibleTo Include="Mes.Dashboard.WebChecks" />
+    <Content Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(DashboardDist)\index.html;$(DashboardDist)\app.js;$(DashboardDist)\viewer.js;$(DashboardDist)\style.css"
+             Link="wwwroot\%(Filename)%(Extension)" />
+    <Content Include="$(DashboardDist)\vendor\echarts.min.js;$(DashboardDist)\vendor\*.txt"
+             Link="wwwroot\vendor\%(Filename)%(Extension)" />
+    <Content Update="$(DashboardDist)\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

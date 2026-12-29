@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>车间看板 · Industrial MES</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./vendor/echarts.min.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main id="app"><p class="empty">正在加载看板…</p></main>
+  <div id="toast" role="status" hidden></div>
+  <template id="login">
+    <section class="login">
+      <form>
+        <div class="eyebrow">INDUSTRIAL MES</div>
+        <h1>车间看板</h1>
+        <label>MES 账号<input name="account" required maxlength="64" autocomplete="username"></label>
+        <label>密码<input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="primary">登录看板</button>
+        <div role="alert"></div>
+      </form>
+    </section>
+  </template>
+</body>
+</html>
